@@ -1,0 +1,103 @@
+/* ═══════════════════════════════════════════════
+   css/print.css — Print / PDF styles (Premium)
+   ═══════════════════════════════════════════════ */
+
+@media print {
+  :root {
+    --primary: #4F46E5;
+    --primary-light: #F5F3FF;
+    --primary-border: #C7D2FE;
+    --bg: #fff;
+    --text: #000;
+  }
+
+  * { 
+    -webkit-print-color-adjust: exact !important; 
+    print-color-adjust: exact !important; 
+  }
+
+  .topbar,
+  .sidebar,
+  .action-row,
+  .tbtn,
+  .info-banner,
+  #mobile-menu-btn,
+  .no-print { display: none !important; }
+
+  body { 
+    background: #fff; 
+    font-size: 11px; 
+    color: #000;
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+
+  h1, h2, h3, h4, .card-title, .topbar-title {
+    font-family: 'Outfit', sans-serif;
+    color: #000 !important;
+  }
+
+  .layout { display: block; }
+  .main-content { 
+    padding: 0; 
+    max-width: 100%; 
+    margin: 0;
+  }
+
+  .card {
+    box-shadow: none !important;
+    border: 1px solid #e2e8f0 !important;
+    break-inside: avoid;
+    margin-bottom: 20px;
+    padding: 1.5rem;
+    border-radius: 8px;
+  }
+
+  .res-table { 
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10px; 
+    margin: 1rem 0;
+  }
+  
+  .res-table th { 
+    background: #f8fafc !important; 
+    color: #1e293b !important; 
+    border-bottom: 2px solid #e2e8f0;
+    padding: 8px;
+    text-align: left;
+  }
+
+  .res-table td {
+    padding: 6px 8px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+
+  .prog-fill { background: var(--primary) !important; }
+  
+  .badge { 
+    border: 1px solid #000; 
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 9px;
+  }
+
+  .b-sin   { border-color: #166534; color: #166534 !important; }
+  .b-bajo  { border-color: #1d4ed8; color: #1d4ed8 !important; }
+  .b-medio { border-color: #b45309; color: #b45309 !important; }
+  .b-alto  { border-color: #c2410c; color: #c2410c !important; }
+  .b-muy   { border-color: #b91c1c; color: #b91c1c !important; }
+
+  @page {
+    margin: 2cm;
+    size: A4;
+  }
+
+  /* Force page breaks for result sections */
+  .result-section-card {
+    page-break-before: always;
+    border: none !important;
+    padding: 0 !important;
+  }
+}

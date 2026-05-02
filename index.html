@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta name="googlebot" content="noindex, nofollow">
+    <title>404 Not Found</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#4F46E5">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="icon.svg">
+    <style>
+        :root {
+            --bg-primary: #0F172A;
+            --accent-indigo: #4F46E5;
+            --text-secondary: #94A3B8;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: var(--bg-primary);
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+
+        #launcher-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            color: white;
+            text-align: center;
+        }
+
+        .lock-screen {
+            max-width: 420px;
+            padding: 40px;
+            border-radius: 28px;
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            box-shadow: 0 30px 70px rgba(0,0,0,0.5);
+            animation: slideIn 0.6s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .icon { font-size: 50px; margin-bottom: 25px; filter: drop-shadow(0 0 15px rgba(79, 70, 229, 0.4)); }
+        h2 { margin-bottom: 12px; font-size: 26px; font-weight: 800; letter-spacing: -0.5px; }
+        p { color: var(--text-secondary); margin-bottom: 35px; font-size: 16px; line-height: 1.6; }
+
+        input {
+            width: 100%;
+            padding: 14px 20px;
+            margin-bottom: 15px;
+            border-radius: 14px;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(0,0,0,0.3);
+            color: white;
+            box-sizing: border-box;
+            text-align: center;
+            font-size: 16px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus { border-color: var(--accent-indigo); box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.2); }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--accent-indigo), #4338CA);
+            color: white;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 8px 20px rgba(79, 70, 229, 0.3);
+        }
+
+        button:hover { transform: translateY(-2px); box-shadow: 0 12px 25px rgba(79, 70, 229, 0.4); }
+
+        iframe {
+            display: none;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .fade-out { opacity: 0; transition: 0.5s; pointer-events: none; }
+    </style>
+</head>
+<body>
+
+    <div id="launcher-container">
+        <div class="lock-screen" id="lock-screen">
+            <div class="icon">📊</div>
+            <h2>PsicoEval PRO</h2>
+            <p>Acceso restringido a consultores autorizados. Ingrese su llave de seguridad para continuar.</p>
+            <input type="password" id="pass" placeholder="Llave de seguridad" autocomplete="off">
+            <button id="enter-btn">Validar Acceso</button>
+            <p id="error" style="color: #F87171; margin-top: 15px; display: none; font-weight: 600;">Acceso denegado</p>
+        </div>
+    </div>
+
+    <iframe id="app-frame" src=""></iframe>
+
+    <script>
+        const TOKEN = 'psicosocial-2024';
+        const SESSION_KEY = 'psico_auth_active';
+        const APP_URL = 'psychosocial-engine.html';
+
+        const lockScreen = document.getElementById('lock-screen');
+        const appFrame = document.getElementById('app-frame');
+        const passInput = document.getElementById('pass');
+        const enterBtn = document.getElementById('enter-btn');
+        const errorMsg = document.getElementById('error');
+
+        function launchApp() {
+            sessionStorage.setItem(SESSION_KEY, 'true');
+            document.title = "PsicoEval PRO — Evaluación Psicosocial";
+            
+            // Mask URL
+            const cleanUrl = window.location.protocol + "//" + window.location.host + window.location.pathname;
+            window.history.replaceState({}, document.title, cleanUrl);
+
+            lockScreen.parentElement.classList.add('fade-out');
+            setTimeout(() => {
+                document.getElementById('launcher-container').style.display = 'none';
+                appFrame.src = APP_URL;
+                appFrame.style.display = 'block';
+            }, 500);
+        }
+
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('token') === TOKEN || sessionStorage.getItem(SESSION_KEY) === 'true') {
+            launchApp();
+        }
+
+        enterBtn.onclick = () => {
+            if (passInput.value === TOKEN) {
+                launchApp();
+            } else {
+                errorMsg.style.display = 'block';
+                passInput.value = '';
+                passInput.focus();
+            }
+        };
+
+        passInput.onkeypress = (e) => { if(e.key === 'Enter') enterBtn.onclick(); };
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js'); });
+        }
+
+        document.addEventListener('contextmenu', e => e.preventDefault());
+        document.addEventListener('keydown', e => {
+            if ((e.ctrlKey && (e.key === 'u' || e.key === 's' || e.key === 'c')) || e.key === 'F12') e.preventDefault();
+        });
+    </script>
+</body>
+</html>
